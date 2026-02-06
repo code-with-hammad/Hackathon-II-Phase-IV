@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "@chatscope/chat-ui-kit-react": "^2.1.1",
+    "@chatscope/chat-ui-kit-styles": "^1.4.0",
+    "react-chat-elements": "^12.0.18",
+    "styled-components": "^6.3.8"
+  }
+}

@@ -7,9 +7,11 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { signupSchema, type SignupFormData } from '@/lib/validation';
 import { authApi } from '@/lib/api';
+import { useAuth } from '@/components/common/AuthProvider';
 
 export default function SignupPage() {
   const router = useRouter();
+  const { login } = useAuth(); // Use login function to set auth state after signup
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
 
@@ -29,12 +31,19 @@ export default function SignupPage() {
       const response = await authApi.signup(data.email, data.password);
       const { user_id, email, token } = response.data;
 
-      localStorage.setItem('auth_token', token);
-      localStorage.setItem('auth_user', JSON.stringify({ id: user_id, email }));
+      // Use the auth provider to handle the login after signup
+      // This will validate the token before storing it
+      login({ id: user_id, email }, token);
 
       router.push('/tasks');
     } catch (error: any) {
-      setApiError(error.response?.data?.error || 'Signup failed. Please try again.');
+      if (error.response?.status === 409) {
+        setApiError('Account already exists with this email address.');
+      } else if (error.message === 'Received invalid authentication token') {
+        setApiError('Received invalid authentication token from server. Please try again or contact support.');
+      } else {
+        setApiError(error.response?.data?.detail || error.response?.data?.error || error.message || 'Signup failed. Please try again.');
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -80,10 +89,7 @@ export default function SignupPage() {
         </div>
 
         <div>
-          <label
-            htmlFor="confirmPassword"
-            className="block text-sm font-medium text-gray-700 mb-1"
-          >
+          <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-1">
             Confirm Password
           </label>
           <input
@@ -93,16 +99,10 @@ export default function SignupPage() {
             placeholder="••••••••"
             className={`input-base ${errors.confirmPassword ? 'border-red-500' : ''}`}
           />
-          {errors.confirmPassword && (
-            <p className="form-error">{errors.confirmPassword.message}</p>
-          )}
+          {errors.confirmPassword && <p className="form-error">{errors.confirmPassword.message}</p>}
         </div>
 
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="w-full btn-primary"
-        >
+        <button type="submit" disabled={isSubmitting} className="w-full btn-primary">
           {isSubmitting ? 'Creating account...' : 'Sign Up'}
         </button>
       </form>

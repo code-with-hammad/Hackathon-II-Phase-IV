@@ -7,9 +7,11 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema, type LoginFormData } from '@/lib/validation';
 import { authApi } from '@/lib/api';
+import { useAuth } from '@/components/common/AuthProvider';
 
 export default function LoginPage() {
   const router = useRouter();
+  const { login } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
 
@@ -29,12 +31,19 @@ export default function LoginPage() {
       const response = await authApi.login(data.email, data.password);
       const { user_id, email, token } = response.data;
 
-      localStorage.setItem('auth_token', token);
-      localStorage.setItem('auth_user', JSON.stringify({ id: user_id, email }));
+      // Use the auth provider to handle the login
+      // This will validate the token before storing it
+      login({ id: user_id, email }, token);
 
       router.push('/tasks');
     } catch (error: any) {
-      setApiError(error.response?.data?.error || 'Login failed. Please try again.');
+      if (error.response?.status === 401) {
+        setApiError('Invalid email or password. Please try again.');
+      } else if (error.message === 'Received invalid authentication token') {
+        setApiError('Received invalid authentication token from server. Please try again or contact support.');
+      } else {
+        setApiError(error.response?.data?.detail || error.response?.data?.error || error.message || 'Login failed. Please try again.');
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -79,11 +88,7 @@ export default function LoginPage() {
           {errors.password && <p className="form-error">{errors.password.message}</p>}
         </div>
 
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="w-full btn-primary"
-        >
+        <button type="submit" disabled={isSubmitting} className="w-full btn-primary">
           {isSubmitting ? 'Logging in...' : 'Login'}
         </button>
       </form>

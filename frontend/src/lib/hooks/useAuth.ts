@@ -1,48 +1,45 @@
 import { useState, useCallback } from 'react';
 import { authApi } from '@/lib/api';
-import { useAuthContext } from '@/lib/auth';
+import { useAuth } from '@/components/common/AuthProvider';
 import { User } from '@/types';
 
 export const useAuthHook = () => {
-  const authContext = useAuthContext();
-  const [isLoading, setIsLoading] = useState(false);
+  const { user, token, isAuthenticated, isLoading: contextIsLoading, login: contextLogin, logout: contextLogout } = useAuth();
+  const [localIsLoading, setLocalIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const login = useCallback(async (email: string, password: string) => {
-    setIsLoading(true);
+    setLocalIsLoading(true);
     setError(null);
 
     try {
       const response = await authApi.login(email, password);
       const { user_id, email: userEmail, token } = response.data;
 
-      const user: User = { id: user_id, email: userEmail };
+      const userData: User = { id: user_id, email: userEmail };
 
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('auth_token', token);
-        localStorage.setItem('auth_user', JSON.stringify(user));
-      }
+      // Use the context login function to update auth state
+      contextLogin(userData, token);
 
-      // Update auth context (would be handled by provider)
-      return { user, token };
+      return { user: userData, token };
     } catch (err: any) {
       const errorMessage =
         err.response?.data?.error || 'Login failed. Please try again.';
       setError(errorMessage);
       throw new Error(errorMessage);
     } finally {
-      setIsLoading(false);
+      setLocalIsLoading(false);
     }
-  }, []);
+  }, [contextLogin]);
 
   const signup = useCallback(
     async (email: string, password: string, confirmPassword: string) => {
-      setIsLoading(true);
+      setLocalIsLoading(true);
       setError(null);
 
       if (password !== confirmPassword) {
         setError("Passwords don't match");
-        setIsLoading(false);
+        setLocalIsLoading(false);
         throw new Error("Passwords don't match");
       }
 
@@ -50,37 +47,33 @@ export const useAuthHook = () => {
         const response = await authApi.signup(email, password);
         const { user_id, email: userEmail, token } = response.data;
 
-        const user: User = { id: user_id, email: userEmail };
+        const userData: User = { id: user_id, email: userEmail };
 
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('auth_token', token);
-          localStorage.setItem('auth_user', JSON.stringify(user));
-        }
+        // Use the context login function to update auth state
+        contextLogin(userData, token);
 
-        return { user, token };
+        return { user: userData, token };
       } catch (err: any) {
         const errorMessage =
           err.response?.data?.error || 'Signup failed. Please try again.';
         setError(errorMessage);
         throw new Error(errorMessage);
       } finally {
-        setIsLoading(false);
+        setLocalIsLoading(false);
       }
     },
-    []
+    [contextLogin]
   );
 
   const logout = useCallback(() => {
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('auth_token');
-      localStorage.removeItem('auth_user');
-    }
-    // Redirect would be handled by caller
-  }, []);
+    contextLogout();
+  }, [contextLogout]);
 
   return {
-    ...authContext,
-    isLoading,
+    user,
+    token,
+    isAuthenticated,
+    isLoading: contextIsLoading || localIsLoading,
     error,
     login,
     signup,
