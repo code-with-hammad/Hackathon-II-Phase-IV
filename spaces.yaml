@@ -1,0 +1,19 @@
+# Hugging Face Spaces configuration for FastAPI Backend
+name: phase-3-chatbot-backend
+title: Phase-3 Chatbot Backend
+
+# Using Docker SDK for FastAPI backend
+sdk: docker
+docker_file: Dockerfile
+docker_image: python:3.9-slim
+
+# Port configuration (FastAPI runs on port 8000 by default)
+port: 8000
+
+# Description and metadata
+description: Backend API for Phase-3 Chatbot with todo tasks and chat functionality
+license: MIT
+emoji: 🚀
+
+# Space type
+type: space

@@ -150,6 +150,13 @@ async def global_exception_handler(request, exc):
     return response
 
 
+if __name__ == "__main__":
+    import uvicorn
+    # Get port from environment variable (for Hugging Face Spaces/Docker)
+    port = int(os.getenv("PORT", 8000))
+    # Bind to 0.0.0.0 for Docker/Hugging Face compatibility
+    uvicorn.run(app, host="0.0.0.0", port=port)
+
 # Specific exception handler for HTTPException to include CORS headers
 @app.exception_handler(HTTPException)
 async def http_exception_handler(request, exc):
