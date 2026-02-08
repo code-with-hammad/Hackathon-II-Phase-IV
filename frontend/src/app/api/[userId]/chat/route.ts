@@ -308,7 +308,7 @@ async function completeTask(userId: string, taskId: string, authHeader: string |
       throw new Error(`Failed to complete task: ${response.status} - ${errorData}`);
     }
 
-    const taskData = await response.json();
+    // We don't need the response data for a PATCH request to mark as complete
     return `I've marked task ${taskId} as complete. You can ask me to show your tasks to see the updated list.`;
   } catch (error) {
     console.error('Error completing task:', error);

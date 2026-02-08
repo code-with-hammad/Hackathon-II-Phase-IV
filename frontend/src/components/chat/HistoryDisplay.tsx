@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { Message } from './Messaging';
 
 interface Conversation {
   id: string;

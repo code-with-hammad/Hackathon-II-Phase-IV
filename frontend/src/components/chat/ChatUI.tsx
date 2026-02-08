@@ -259,6 +259,7 @@ const ChatUI: React.FC<ChatUIProps> = ({ userId, onTasksModified }) => {
                     sentTime: message.timestamp.toLocaleTimeString(),
                     sender: message.role === 'user' ? 'You' : 'RoboTask Assistant',
                     direction: message.role === 'user' ? 'outgoing' : 'incoming',
+                    position: message.role === 'user' ? 'single' : 'first',
                   }}
                   avatarPosition={message.role === 'user' ? 'tr' : 'tl'}
                 />

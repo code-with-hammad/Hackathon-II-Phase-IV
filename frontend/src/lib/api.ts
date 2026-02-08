@@ -1,28 +1,10 @@
-import axios, { AxiosInstance, AxiosError } from 'axios';
+import axios, { AxiosInstance } from 'axios';
 
 // Create a single axios instance for all API calls
 // Both task and chat APIs are served from the same backend server
-const taskBaseURL = process.env.NEXT_PUBLIC_TASK_API_BASE_URL || 'http://127.0.0.1:8000';
+const taskBaseURL = process.env.NEXT_PUBLIC_TASK_API_BASE_URL || 'http://{{ include "todo-chatbot.backend.fullname" . }}-backend-svc:{{ .Values.backend.service.port }}';
 const chatBaseURL = process.env.NEXT_PUBLIC_CHAT_API_BASE_URL || taskBaseURL; // Use same server for both APIs
 
-// Retry helper function
-const retryRequest = async (requestFn: () => Promise<any>, retries: number = 3, delay: number = 1000) => {
-  for (let i = 0; i < retries; i++) {
-    try {
-      return await requestFn();
-    } catch (error) {
-      if (i === retries - 1) throw error; // Last attempt, throw the error
-
-      // Check if it's a network error that warrants retrying
-      if (axios.isAxiosError(error) && (!error.response || error.code === 'ECONNABORTED' || error.code === 'ENOTFOUND')) {
-        console.warn(`Request failed, retrying (${i + 1}/${retries}):`, error.message);
-        await new Promise(resolve => setTimeout(resolve, delay * Math.pow(2, i))); // Exponential backoff
-      } else {
-        throw error; // Not a network error, don't retry
-      }
-    }
-  }
-};
 
 // Unified API client for all requests
 export const unifiedApiClient: AxiosInstance = axios.create({
@@ -570,7 +552,7 @@ chatApiClient.interceptors.response.use(
 );
 
 // Helper function to process task commands for mock system
-function processMockTaskCommand(userId: string, message: string): string {
+function processMockTaskCommand(_userId: string, message: string): string {
   // Normalize the message for processing
   const lowerMessage = message.toLowerCase().trim();
 

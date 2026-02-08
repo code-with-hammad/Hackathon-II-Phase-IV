@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "todo-chatbot.fullname" . }}-config
+  labels:
+    {{- include "todo-chatbot.labels" . | nindent 4 }}
+data:
+  api_base_url: "http://{{ include "todo-chatbot.backend.fullname" . }}-backend-svc:{{ .Values.backend.service.port }}"
+  database_url: "sqlite:///./todo_app.db"
+  environment: "production"
+  app_name: "Todo Chatbot"

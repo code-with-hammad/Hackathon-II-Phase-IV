@@ -10,13 +10,13 @@ ENV PYTHONUNBUFFERED=1
 ENV PORT=8000
 
 # Copy requirements first for better caching
-COPY backend/requirements.txt .
+COPY requirements.txt .
 
 # Install dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy the backend application
-COPY backend/ .
+COPY . .
 
 # Expose the port
 EXPOSE 8000

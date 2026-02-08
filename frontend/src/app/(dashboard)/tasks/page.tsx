@@ -258,7 +258,7 @@ export default function TasksPage() {
             setFormError(null);
           }}
           isSubmitting={isSaving}
-          error={formError}
+          error={formError || undefined}
         />
       </Modal>
 
@@ -283,7 +283,7 @@ export default function TasksPage() {
               setFormError(null);
             }}
             isSubmitting={isSaving}
-            error={formError}
+            error={formError || undefined}
           />
         </Modal>
       )}
